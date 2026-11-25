@@ -18,11 +18,25 @@ function DisplayItem() {
     const UpdateNavigate = (id) => {
         window.location.href = `/updateItem/${id}`;
     }
-    return (
+
+    const deleteItem = async (id) => {
+        const confirmDelete = window.confirm("Are you sure you want to delete this item?")
+        if (confirmDelete) {
+            try {
+                await axios.delete(`http://localhost:8081/inventory/${id}`);
+
+                loadInventory();
+                alert("Item deleted successfully");
+            } catch (error) {
+                alert("Error deleting item");
+            }
+        }
+    }
+     return (
         <div>
             <h2>Inventory Item</h2>
             <table>
-  <thead>
+    <thead>
     <tr>
       <th>Item ID</th>
       <th>Item</th>
@@ -32,8 +46,8 @@ function DisplayItem() {
       <th>Details</th>
       <th>Action</th>
     </tr>
-  </thead>
-  <tbody>
+    </thead>
+<tbody>
   {inventory.map((item, index) => (
     <tr key={index}>
       <td>{item.itemId}</td>
@@ -47,6 +61,7 @@ function DisplayItem() {
 
       <td>
          <button onClick={() => UpdateNavigate(item.id)}>Update</button>
+         <button onClick={() => {deleteItem(item.id)}}>Delete</button>
       </td>
          
     </tr>

@@ -23,29 +23,37 @@ function AddItem() {
     }
 
     const onSubmit = async (e) => {
-        e.preventDefault();
-        const formData = new FormData();
-        formData.append("file", inventory.itemImage);
-        let imageName = "";
+    e.preventDefault();
 
-        try{
-            const response = await axios.post("http://localhost:8081/inventory/itemImg", formData, {
-                headers: {
-                    "Content-Type": "multipart/form-data"
-                }
-            });
-            imageName = response.data;
-        }catch(error){
-            alert("error uploading image");
-            return;
-        }
+    if (!inventory.itemImage) {
+        alert("Please choose an image");
+        return;
+    }
 
-        const updateInventory = {...inventory, itemImage: imageName};
+    const formData = new FormData();
+    formData.append("file", inventory.itemImage);
+    let imageName = "";
+
+    try {
+        const response = await axios.post("http://localhost:8081/inventory/itemImg", formData, {
+            headers: { "Content-Type": "multipart/form-data" }
+        });
+        imageName = response.data;
+    } catch (error) {
+        alert("error uploading image");
+        return;
+    }
+
+    try {
+        const updateInventory = { ...inventory, itemImage: imageName };
         await axios.post("http://localhost:8081/inventory", updateInventory);
         alert("Item added successfully");
         window.location.reload();
+    } catch (err) {
+        console.log(err.response?.data);
+        alert("Error saving item");
     }
-
+};
     return (
         <div>
            <p className='auth_topic'>Add Item</p>
